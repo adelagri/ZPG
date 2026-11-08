@@ -15,6 +15,7 @@ struct VertexLayout {	// describes the layout of the vertex data in the VBO
 	int positionOffset;
 	int colorOffset;     // -1 = model has no color
 	int normalOffset;    // -1 = model has no normal
+	int texCoordOffset;  // -1 = model has no texture coordinates
 };
 
 // Predefined vertex layouts for common vertex formats
@@ -22,6 +23,7 @@ const VertexLayout LAYOUT_POS_COLOR{ 6, 0, 3, -1 };
 const VertexLayout LAYOUT_POS_NORMAL{ 6, 0, -1, 3 };
 const VertexLayout LAYOUT_POS_COLOR_NORMAL{ 9, 0, 3, 6 };
 const VertexLayout LAYOUT_POS_NORMAL_COLOR{ 9, 0, 6, 3 };
+const VertexLayout LAYOUT_POS_NORMAL_TEXCOORD{ 8, 0, -1, 3, 6 };
 
 class Model
 {

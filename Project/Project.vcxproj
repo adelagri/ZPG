@@ -129,6 +129,7 @@
     <ClCompile Include="App.cpp" />
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="ClockHands.cpp" />
+    <ClCompile Include="CubeMap.cpp" />
     <ClCompile Include="DrawableObject.cpp" />
     <ClCompile Include="ForestScene.cpp" />
     <ClCompile Include="glad.cpp" />
@@ -142,12 +143,15 @@
     <ClCompile Include="ShaderProgram.cpp" />
     <ClCompile Include="SolarSystemScene.cpp" />
     <ClCompile Include="SphereScene.cpp" />
+    <ClCompile Include="Texture.cpp" />
+    <ClCompile Include="TextureScene.cpp" />
     <ClCompile Include="Transformation.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="ClockHands.h" />
+    <ClInclude Include="CubeMap.h" />
     <ClInclude Include="DrawableObject.h" />
     <ClInclude Include="ForestScene.h" />
     <ClInclude Include="LightObserver.h" />
@@ -157,12 +161,15 @@
     <ClInclude Include="Models\bushes.h" />
     <ClInclude Include="Models\clock.h" />
     <ClInclude Include="Models\earth.h" />
+    <ClInclude Include="Models\fiona.h" />
     <ClInclude Include="Models\gift.h" />
     <ClInclude Include="Models\ground.h" />
     <ClInclude Include="Models\login.h" />
     <ClInclude Include="Models\moon.h" />
     <ClInclude Include="Models\plain.h" />
     <ClInclude Include="Models\rocket.h" />
+    <ClInclude Include="Models\shrek.h" />
+    <ClInclude Include="Models\skybox.h" />
     <ClInclude Include="Models\solar_panel.h" />
     <ClInclude Include="Models\sphere.h" />
     <ClInclude Include="Models\sun.h" />
@@ -177,6 +184,9 @@
     <ClInclude Include="SolarSystemScene.h" />
     <ClInclude Include="SphereScene.h" />
     <ClInclude Include="square.h" />
+    <ClInclude Include="Texture.h" />
+    <ClInclude Include="TextureScene.h" />
+    <ClInclude Include="texture\stb_image.h" />
     <ClInclude Include="Transformation.h" />
     <ClInclude Include="VertexAttributes.h" />
   </ItemGroup>
@@ -204,7 +214,14 @@
     <None Include="shaders\light\sun.vert" />
     <None Include="shaders\login.vert" />
     <None Include="shaders\light.vert" />
+    <None Include="shaders\plain.vert" />
     <None Include="shaders\solar-sys.vert" />
+    <None Include="shaders\texture\plain_tex.frag" />
+    <None Include="shaders\texture\plain_tex_const.frag" />
+    <None Include="shaders\texture\shrek.vert" />
+    <None Include="shaders\texture\shrek_tex.frag" />
+    <None Include="shaders\texture\skybox_tex.frag" />
+    <None Include="shaders\texture\skybox.vert" />
     <None Include="shaders\tree.frag" />
     <None Include="shaders\tree.vert" />
   </ItemGroup>

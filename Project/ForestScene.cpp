@@ -7,7 +7,7 @@
 #include "ForestScene.h"
 #include "tree.h"
 #include "bushes.h"
-#include "ground.h"
+#include "plain.h"
 #include "clock.h"
 #include "sphere.h"
 #include "login.h"
@@ -29,20 +29,20 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 	ShaderProgram* treeShader = AddShaderProgram("shaders/tree.vert", "shaders/light/forest-blinn.frag");
 	ShaderProgram* bushShader = AddShaderProgram("shaders/bush.vert", "shaders/light/forest-blinn.frag");
 	clockShader = AddShaderProgram("shaders/clock.vert", "shaders/light/forest-blinn.frag");
-	ShaderProgram* groundShader = AddShaderProgram("shaders/bush.vert", "shaders/light/forest-blinn.frag");
+	ShaderProgram* plainShader = AddShaderProgram("shaders/texture/plain.vert", "shaders/texture/plain_tex.frag");
 	ShaderProgram* fireflyShader = AddShaderProgram("shaders/firefly.vert", "shaders/light/firefly-const.frag");
 	ShaderProgram* loginShader = AddShaderProgram("shaders/login.vert", "shaders/light/forest-blinn.frag");
 
 	light.Attach(treeShader);
 	light.Attach(bushShader);
 	light.Attach(clockShader);
-	light.Attach(groundShader);
+	light.Attach(plainShader);
 	light.Attach(loginShader);
 
 	Model* treeModel = AddModel(tree, LAYOUT_POS_NORMAL);
 	Model* bushModel = AddModel(bushes, LAYOUT_POS_NORMAL);
 	Model* clockModel = AddModel(clockMod, LAYOUT_POS_NORMAL_COLOR);
-	Model* groundModel = AddModel(ground, LAYOUT_POS_NORMAL);
+	Model* plainModel = AddModel(plain, LAYOUT_POS_NORMAL_TEXCOORD);
 	Model* fireflyModel = AddModel(sphere, LAYOUT_POS_NORMAL);
 	Model* loginModel = AddModel(login, LAYOUT_POS_NORMAL);
 
@@ -83,11 +83,16 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 
 	AddObject(clockModel, clockShader, clockTransform);
 
-	auto groundTransform = std::make_shared<TransformationComposite>();
-	groundTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 0.0f)));
-	groundTransform->Add(std::make_shared<Scale>(glm::vec3(60.0f, 1.0f, 60.0f)));
+	auto plainTransform = std::make_shared<TransformationComposite>();
+	plainTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 0.0f)));
+	plainTransform->Add(std::make_shared<Scale>(glm::vec3(60.0f, 1.0f, 60.0f)));
 
-	AddObject(groundModel, groundShader, groundTransform);
+	Texture* plainTexture = AddTexture("texture/grass.jpg");
+	plainShader->Use();
+	plainShader->SetUniform("textureUnitID", 0);
+
+	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform);
+	plainObject->SetTexture(plainTexture);
 
 	auto fireflyTransform = std::make_shared<TransformationComposite>();
 	fireflyTransform->Add(std::make_shared<DynamicRotation>(12.0f, glm::vec3(0, 1, 0)));

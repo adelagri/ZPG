@@ -28,6 +28,9 @@
     <Filter Include="Headers\senes">
       <UniqueIdentifier>{b2e59dfa-7503-4e23-a580-518584bd8d3d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="shaders\texture">
+      <UniqueIdentifier>{bc9317ff-bcd4-49ed-949f-da7ee0312cdf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -79,6 +82,15 @@
       <Filter>Zdrojové soubory\scenes</Filter>
     </ClCompile>
     <ClCompile Include="ClockHands.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
+    <ClCompile Include="Texture.cpp">
+      <Filter>Zdrojové soubory</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureScene.cpp">
+      <Filter>Zdrojové soubory\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="CubeMap.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
   </ItemGroup>
@@ -185,6 +197,27 @@
     <ClInclude Include="ClockHands.h">
       <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="texture\stb_image.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureScene.h">
+      <Filter>Headers\senes</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\fiona.h">
+      <Filter>Models</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\shrek.h">
+      <Filter>Models</Filter>
+    </ClInclude>
+    <ClInclude Include="CubeMap.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\skybox.h">
+      <Filter>Models</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\basic.frag">
@@ -264,6 +297,27 @@
     </None>
     <None Include="shaders\light\firefly-const.frag">
       <Filter>shaders\light</Filter>
+    </None>
+    <None Include="shaders\texture\plain_tex.frag">
+      <Filter>shaders\light</Filter>
+    </None>
+    <None Include="shaders\plain.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\shrek.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\shrek_tex.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\skybox_tex.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\skybox.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\plain_tex_const.frag">
+      <Filter>shaders\texture</Filter>
     </None>
   </ItemGroup>
 </Project>

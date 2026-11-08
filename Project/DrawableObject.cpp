@@ -17,8 +17,16 @@ DrawableObject::DrawableObject(Model* model, ShaderProgram* shader, std::shared_
 void DrawableObject::Draw()
 {
 	shader->Use();
+	if (texture) {
+		texture->Bind(0);	// Bind the texture to texture unit 0
+	}
 	shader->SetUniform("modelMatrix", transformation->GetMatrix());	// Set the model matrix uniform in the shader
 	shader->SetUniform("material", glm::vec3(material.ambient, material.diffuse, material.specular), false);
 	shader->SetUniform("shininess", material.shininess, false);
 	model->Draw();
+}
+
+void DrawableObject::SetTexture(Texture* tex)
+{
+	texture = tex;
 }

@@ -30,6 +30,9 @@ Model::Model(const float* verticies, int vertexCount, const VertexLayout& layout
 	if (layout.normalOffset >= 0) {
 		SetAttribute(ATTR_NORMAL, layout.normalOffset, stride);	// normal attribute is optional
 	}
+	if (layout.texCoordOffset >= 0) {
+		SetAttribute(ATTR_TEXCOORD, layout.texCoordOffset, stride);	// texture coordinate attribute is optional
+	}
 }
 
 Model::~Model()
@@ -40,8 +43,8 @@ Model::~Model()
 
 void Model::SetAttribute(GLuint index, int offset, GLsizei stride)	// set the vertex attribute pointer
 {
-	glEnableVertexAttribArray(index);
-	glVertexAttribPointer(index, 3, GL_FLOAT, GL_FALSE, stride, (GLvoid*)(offset * sizeof(float)));
+	glEnableVertexAttribArray(index);	// enable the vertex attribute array
+	glVertexAttribPointer(index, 3, GL_FLOAT, GL_FALSE, stride, (GLvoid*)(offset * sizeof(float)));	// set the vertex attribute pointer - VAO remembers this setting of the attribute and which VBO is bound to it
 }
 
 void Model::Draw()

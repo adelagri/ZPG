@@ -5,6 +5,7 @@
 */
 
 #include "App.h"
+#include "stb_image.h"
 
 static float RandomFloat(float min, float max)
 {
@@ -124,6 +125,7 @@ void App::InitScenes()
 	scenes.push_back(std::make_unique<SolarSystemScene>(camera));
 	scenes.push_back(std::make_unique<SphereScene>(camera));
 	scenes.push_back(std::make_unique<ForestScene>(camera));
+	scenes.push_back(std::make_unique<TextureScene>(camera));
 }
 
 void App::ErrorCallback(int error, const char* description) { fputs(description, stderr); }

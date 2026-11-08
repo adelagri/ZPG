@@ -19,6 +19,7 @@ ShaderProgram::ShaderProgram(const char* vertexPath, const char* fragmentPath)
 	glBindAttribLocation(Id, ATTR_POSITION, "position");
 	glBindAttribLocation(Id, ATTR_COLOR, "color");
 	glBindAttribLocation(Id, ATTR_NORMAL, "normal");
+	glBindAttribLocation(Id, ATTR_TEXCOORD, "uvCoord");
 
 	glLinkProgram(Id);
 

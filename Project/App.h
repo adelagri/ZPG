@@ -23,9 +23,11 @@
 #include "Model.h"
 #include "Scene.h"
 #include "Camera.h"
+#include "Texture.h"
 #include "SolarSystemScene.h"
 #include "SphereScene.h"
 #include "ForestScene.h"
+#include "TextureScene.h"
 
 #include "login.h"
 #include "triangle.h"
