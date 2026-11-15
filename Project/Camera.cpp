@@ -63,11 +63,18 @@ void Camera::Rotate(float deltaYaw, float deltaPitch)
 	Notify();
 }
 
-void Camera::SetRatio(float r)
+void Camera::SetResolution(float width, float height)
 {
-	ratio = r;
+	this->width = width;
+	this->height = height;
+	ratio = width / height;
 
 	Notify();
+}
+
+glm::vec2 Camera::GetResolution() const
+{
+	return glm::vec2(width, height);
 }
 
 void Camera::Attach(Observer* observer)

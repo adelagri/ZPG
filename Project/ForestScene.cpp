@@ -58,7 +58,7 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 		treeTransform->Add(std::make_shared<Rotation>(angle, glm::vec3(0, 1, 0)));
 		treeTransform->Add(std::make_shared<Scale>(glm::vec3(scale)));
 
-		AddObject(treeModel, treeShader, treeTransform);
+		AddObject(treeModel, treeShader, treeTransform, false);
 	}
 
 	for (int i = 0; i < 150; i++) {
@@ -73,7 +73,7 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 		bushTransform->Add(std::make_shared<Rotation>(angle, glm::vec3(0, 1, 0)));
 		bushTransform->Add(std::make_shared<Scale>(glm::vec3(scale)));
 
-		AddObject(bushModel, bushShader, bushTransform);
+		AddObject(bushModel, bushShader, bushTransform, false);
 	}
 
 	auto clockTransform = std::make_shared<TransformationComposite>();
@@ -81,17 +81,17 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 	clockTransform->Add(std::make_shared<Rotation>(-180.0f, glm::vec3(0, 1, 0)));
 	clockTransform->Add(std::make_shared<Scale>(glm::vec3(-0.5f, 0.5f, 0.5f)));
 
-	AddObject(clockModel, clockShader, clockTransform);
+	AddObject(clockModel, clockShader, clockTransform, false);
 
 	auto plainTransform = std::make_shared<TransformationComposite>();
 	plainTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 0.0f)));
 	plainTransform->Add(std::make_shared<Scale>(glm::vec3(60.0f, 1.0f, 60.0f)));
 
-	Texture* plainTexture = AddTexture("texture/grass.jpg");
+	Texture* plainTexture = AddTexture("textures/grass.png");
 	plainShader->Use();
 	plainShader->SetUniform("textureUnitID", 0);
 
-	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform);
+	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform, false);
 	plainObject->SetTexture(plainTexture);
 
 	auto fireflyTransform = std::make_shared<TransformationComposite>();
@@ -99,13 +99,13 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 	fireflyTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, 0.1f, -6.0f)));
 	fireflyTransform->Add(std::make_shared<Scale>(glm::vec3(0.08f)));
 
-	AddObject(fireflyModel, fireflyShader, fireflyTransform);
+	AddObject(fireflyModel, fireflyShader, fireflyTransform, false);
 
 	auto loginTransform = std::make_shared<TransformationComposite>();
 	loginTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, 0.0f, 5.0f)));
 	loginTransform->Add(std::make_shared<Scale>(glm::vec3(0.5f)));
 
-	AddObject(loginModel, loginShader, loginTransform);
+	AddObject(loginModel, loginShader, loginTransform, false);
 
 	lightTransform = fireflyTransform;
 }

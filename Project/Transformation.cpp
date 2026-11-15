@@ -49,3 +49,27 @@ glm::mat4 TransformationComposite::GetMatrix() const
 		M = M * c->GetMatrix();
 	return M;
 }
+
+DynamicTranslation::DynamicTranslation(const glm::vec3& a, const glm::vec3& b, const float speed)
+	: a(a), b(b), duration(glm::length(b - a) / speed), startTime(static_cast<float>(glfwGetTime()))
+{
+}
+
+glm::mat4 DynamicTranslation::GetMatrix() const
+{
+	float t = 0.0f;
+	if (duration > 0) {
+		t = static_cast<float>((glfwGetTime() - startTime) / duration);
+	}
+	else {
+		t = 1.0f; // If duration is zero, we are already at the target position
+	}
+
+	if (t >= 1.0f) {
+		t = 1.0f; // Clamp t to 1.0 if it exceeds the duration
+	}
+
+	glm::vec3 Xt = a + (b - a) * t;	// parameterized position between a and b based on t
+
+	return glm::translate(glm::mat4(1), Xt);
+}

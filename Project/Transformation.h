@@ -55,7 +55,20 @@ class DynamicRotation : public Transformation {
 		glm::mat4 GetMatrix() const override;
 
 	private:
-		float speed; glm::vec3 axis;
+		float speed;
+		glm::vec3 axis;
+};
+
+// Derived class for dynamic translation - translates over time based on speed and direction
+class DynamicTranslation : public Transformation {
+	public:
+		DynamicTranslation(const glm::vec3& a, const glm::vec3& b, float speed);
+		glm::mat4 GetMatrix() const override;
+
+	private:
+		glm::vec3 a, b;
+		float duration;
+		float startTime;
 };
 
 

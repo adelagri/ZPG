@@ -28,10 +28,10 @@
 #include "SphereScene.h"
 #include "ForestScene.h"
 #include "TextureScene.h"
+#include "ClassroomScene.h"
 
 #include "login.h"
 #include "triangle.h"
-#include "square.h"
 #include "bushes.h"
 #include "gift.h"
 #include "plain.h"
@@ -61,6 +61,13 @@
 #include <ctime>
 #include <cmath>
 
+enum class Action {
+	Select,
+	Place,
+	Remove,
+	Move
+};
+
 class App
 {
 public:
@@ -83,6 +90,14 @@ private:
 	int currentSceneIndex = 0;
 
 	void InitScenes();
+
+	Action currentAction = Action::Select;	// current action to perform on the scene
+
+	void SwitchAction();
+	void HandleAction();
+
+	bool hasFirstPosition = false;
+	glm::vec3 firstPosition;
 
 	void OnResize(int width, int height);
 	void OnMouse(int button, int action);

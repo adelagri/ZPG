@@ -22,7 +22,8 @@ public:
 
 	void Move(float forward, float right);
 	void Rotate(float deltaYaw, float deltaPitch);
-	void SetRatio(float r);
+	void SetResolution(float width, float height);
+	glm::vec2 GetResolution() const;
 	void Attach(Observer* observer);	// Attach an observer to the camera
 
 private:
@@ -33,6 +34,9 @@ private:
 	glm::vec3 up; // Up vector
 
 	std::vector<Observer*> observers; // List of observers to notify when the camera changes
+
+	float width = 0;	// Viewport width
+	float height = 0;	// Viewport height
 
 	float yaw;		// Horizontal rotation angle
 	float pitch;	// Vertical rotation angle

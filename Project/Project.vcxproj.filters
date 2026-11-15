@@ -31,6 +31,9 @@
     <Filter Include="shaders\texture">
       <UniqueIdentifier>{bc9317ff-bcd4-49ed-949f-da7ee0312cdf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Models\classroom">
+      <UniqueIdentifier>{66281403-b0a2-4d79-8f1b-eb99a6e547d4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -93,6 +96,9 @@
     <ClCompile Include="CubeMap.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
+    <ClCompile Include="ClassroomScene.cpp">
+      <Filter>Zdrojové soubory\scenes</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Models\bushes.h">
@@ -136,9 +142,6 @@
     </ClInclude>
     <ClInclude Include="Scene.h">
       <Filter>Headers</Filter>
-    </ClInclude>
-    <ClInclude Include="square.h">
-      <Filter>Models</Filter>
     </ClInclude>
     <ClInclude Include="Models\triangle.h">
       <Filter>Models</Filter>
@@ -197,9 +200,6 @@
     <ClInclude Include="ClockHands.h">
       <Filter>Headers</Filter>
     </ClInclude>
-    <ClInclude Include="texture\stb_image.h">
-      <Filter>Headers</Filter>
-    </ClInclude>
     <ClInclude Include="Texture.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -217,6 +217,27 @@
     </ClInclude>
     <ClInclude Include="Models\skybox.h">
       <Filter>Models</Filter>
+    </ClInclude>
+    <ClInclude Include="textures\stb_image.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="ClassroomScene.h">
+      <Filter>Headers\senes</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\classroom\doorWithFrame.h">
+      <Filter>Models\classroom</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\classroom\chair.h">
+      <Filter>Models\classroom</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\classroom\room.h">
+      <Filter>Models\classroom</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\classroom\table.h">
+      <Filter>Models\classroom</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\classroom\whiteboard.h">
+      <Filter>Models\classroom</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -317,6 +338,36 @@
       <Filter>shaders\texture</Filter>
     </None>
     <None Include="shaders\texture\plain_tex_const.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\room.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\room_tex.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\door.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\door_tex.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\chair.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\chair_tex.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\table.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\table_tex.frag">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\whiteboard.vert">
+      <Filter>shaders\texture</Filter>
+    </None>
+    <None Include="shaders\texture\whiteboard_tex.frag">
       <Filter>shaders\texture</Filter>
     </None>
   </ItemGroup>

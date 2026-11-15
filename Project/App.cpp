@@ -55,7 +55,7 @@ App::App()
 	glfwSetWindowSizeCallback(window, WindowSizeCallback);
 	glfwGetFramebufferSize(window, &width, &height);
 
-	camera.SetRatio(width / (float)height);
+	camera.SetResolution(static_cast<float>(width), static_cast<float>(height));
 
 	glViewport(0, 0, width, height);
 
@@ -83,6 +83,8 @@ void App::GetVersionInfo()
 void App::Run()
 {
 	glEnable(GL_DEPTH_TEST);//Do depth comparisons and update the depth buffer.
+	glEnable(GL_STENCIL_TEST); // enable stencil testing
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);	// set the stencil operation to replace the stencil value with the reference value when a fragment passes the stencil test
 
 	InitScenes();
 
@@ -94,7 +96,7 @@ void App::Run()
 		auto deltaTime = static_cast<float>(now - lastTime);
 		lastTime = now;
 
-		Scene& currentScene = *scenes[currentSceneIndex];
+		Scene& currentScene = *scenes.at(currentSceneIndex);
 		currentScene.Update(deltaTime);
 
 		float forward = 0.0f, right = 0.0f;
@@ -126,6 +128,84 @@ void App::InitScenes()
 	scenes.push_back(std::make_unique<SphereScene>(camera));
 	scenes.push_back(std::make_unique<ForestScene>(camera));
 	scenes.push_back(std::make_unique<TextureScene>(camera));
+	scenes.push_back(std::make_unique<ClassroomScene>(camera));
+}
+
+void App::SwitchAction()
+{
+	if (currentAction == Action::Select) {
+		currentAction = Action::Place;
+		printf("Action changed to Place\n");
+		return;
+	}
+	else if (currentAction == Action::Place) {
+		currentAction = Action::Remove;
+		printf("Action changed to Remove\n");
+		return;
+	}
+	else if (currentAction == Action::Remove) {
+		currentAction = Action::Move;
+		printf("Action changed to Move\n");
+		return;
+	}
+	else if (currentAction == Action::Move) {
+		currentAction = Action::Select;
+		printf("Action changed to Select\n");
+		return;
+	}
+}
+
+void App::HandleAction()
+{
+	switch (currentAction)
+	{
+	case Action::Select: {
+		int index = scenes.at(currentSceneIndex)->Identify(lastX, lastY);
+		printf("Identified object with index: %d\n", index);
+		break;
+	}
+
+	case Action::Place: {
+		glm::vec3 worldCoordinates;
+
+		// if the click was on an object, place the current placeable at the world coordinates
+		if (scenes.at(currentSceneIndex)->ConvertToWorld(lastX, lastY, worldCoordinates)) {
+			scenes.at(currentSceneIndex)->PlaceAt(worldCoordinates);
+		}
+		break;
+	}
+
+	case Action::Remove: {
+		int index = scenes.at(currentSceneIndex)->Identify(lastX, lastY);
+
+		if (index > 0) {
+			printf("Removing object ...\n", index);
+			scenes.at(currentSceneIndex)->Remove(index);
+		}
+		else {
+			printf("No object identified for removal.\n");
+		}
+		break;
+	}
+
+	case Action::Move: {
+		if (!hasFirstPosition) {
+			glm::vec3 worldCoordinates;
+			if (scenes.at(currentSceneIndex)->ConvertToWorld(lastX, lastY, worldCoordinates)) {
+				firstPosition = worldCoordinates;
+				hasFirstPosition = true;
+			}
+		}
+		else {
+			glm::vec3 secondPosition;
+			if (scenes.at(currentSceneIndex)->ConvertToWorld(lastX, lastY, secondPosition)) {
+				scenes.at(currentSceneIndex)->SpawnMoving(firstPosition, secondPosition);
+				hasFirstPosition = false;
+			}
+		}
+		break;
+	}
+	}
 }
 
 void App::ErrorCallback(int error, const char* description) { fputs(description, stderr); }
@@ -141,9 +221,18 @@ void App::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int
 		if (key == GLFW_KEY_2) newIndex = 1;
 		if (key == GLFW_KEY_3) newIndex = 2;
 		if (key == GLFW_KEY_4) newIndex = 3;
+		if (key == GLFW_KEY_5) newIndex = 4;
 
 		if (newIndex >= 0 && newIndex < (int)app->scenes.size())
 			app->currentSceneIndex = newIndex;
+	}
+
+	if (key == GLFW_KEY_RIGHT && action == GLFW_PRESS) {
+		app->scenes.at(app->currentSceneIndex)->NextPlaceable();
+	}
+
+	if (key == GLFW_KEY_DOWN && action == GLFW_PRESS) {
+		app->SwitchAction();
 	}
 
 	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
@@ -176,29 +265,34 @@ void App::OnResize(int width, int height)
 {
 	this->width = width;
 	this->height = height;
-	//camera.SetRatio((float)width / (float)height);
+	camera.SetResolution((float)width, (float)height);
 	glViewport(0, 0, width, height);
 
 }
 
 void App::OnMouse(int button, int action)
 {
-	if (button != GLFW_MOUSE_BUTTON_RIGHT) return;
-	looking = (action == GLFW_PRESS);
-	if (looking) {
-		glfwGetCursorPos(window, &lastX, &lastY);
+	if (button == GLFW_MOUSE_BUTTON_RIGHT) {
+		looking = (action == GLFW_PRESS);
+		if (looking) {
+			glfwGetCursorPos(window, &lastX, &lastY);
+		}
+	}
+	else if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+		HandleAction();
 	}
 }
 
 void App::OnCursor(double x, double y)
 {
-	if (!looking) return;
+	if (looking) {
+		const float sensitivity = 0.1f;
+		auto dx = static_cast<float>(x - lastX);
+		auto dy = static_cast<float>(y - lastY);
 
-	const float sensitivity = 0.1f;
-	auto dx = static_cast<float>(x - lastX);
-	auto dy = static_cast<float>(y - lastY);
+		camera.Rotate(dx * sensitivity, -dy * sensitivity);
+	}
+
 	lastX = x;
 	lastY = y;
-
-	camera.Rotate(dx * sensitivity, -dy * sensitivity);
 }

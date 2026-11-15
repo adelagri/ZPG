@@ -51,11 +51,11 @@ SolarSystemScene::SolarSystemScene(Camera& camera) : Scene(camera), light(glm::v
 	Body panelB = MakeBody(earthB.frame, 180.0f, 0.7f, 20.0f, 0.08f);
 	Body rocketB = MakeBody(sunB.frame, 40.0f, 4.0f, 5.0f, 0.3f);
 
-	AddObject(sunModel, sunShader, sunB.transform);
-	AddObject(earthModel, planetShader, earthB.transform);
-	AddObject(moonModel, planetShader, moonB.transform);
-	AddObject(panelModel, planetShader, panelB.transform);
-	AddObject(rocketModel, planetShader, rocketB.transform);
+	AddObject(sunModel, sunShader, sunB.transform, false);
+	AddObject(earthModel, planetShader, earthB.transform, false);
+	AddObject(moonModel, planetShader, moonB.transform, false);
+	AddObject(panelModel, planetShader, panelB.transform, false);
+	AddObject(rocketModel, planetShader, rocketB.transform, false);
 
 	sunTransform = sunB.transform;
 	AddLogin({ -2.0f, -1.0f, 0.0f }, 0.5f);

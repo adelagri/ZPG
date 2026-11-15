@@ -22,7 +22,8 @@ void Scene::Draw()
     }
 
 	for (auto& object : objects) {
-		object->Draw();
+		glStencilFunc(GL_ALWAYS, object.second, 0xFF);  // Set the stencil value for this object
+		object.first->Draw();
 	}
 }
 
@@ -40,10 +41,20 @@ Texture* Scene::AddTexture(const char* path)
     return textures.back().get();
 }
 
-DrawableObject* Scene::AddObject(Model* model, ShaderProgram* shader, std::shared_ptr<Transformation> transformation)
+void Scene::AddPlaceable(const Placeable& placeable)
 {
-    objects.push_back(std::make_unique<DrawableObject>(model, shader, transformation));
-    return objects.back().get();
+	placeables.push_back(placeable);
+}
+
+DrawableObject* Scene::AddObject(Model* model, ShaderProgram* shader, std::shared_ptr<Transformation> transformation, bool identity)
+{
+    if (identity) {
+        objects.push_back({ std::make_unique<DrawableObject>(model, shader, transformation), identityIdx++ });
+    } else {
+        objects.push_back({ std::make_unique<DrawableObject>(model, shader, transformation), 0 });
+	}
+
+	return objects.back().first.get();
 }
 
 void Scene::AddLogin(glm::vec3 position, float scale)
@@ -54,7 +65,7 @@ void Scene::AddLogin(glm::vec3 position, float scale)
     auto t = std::make_shared<TransformationComposite>();
     t->Add(std::make_shared<Translation>(position));
     t->Add(std::make_shared<Scale>(glm::vec3(scale)));
-    AddObject(model, shader, t);
+    AddObject(model, shader, t, false);
 }
 
 void Scene::SetSkybox(Model* model, ShaderProgram* shader, const std::array<const char*, 6>& faces)
@@ -66,4 +77,154 @@ void Scene::SetSkybox(Model* model, ShaderProgram* shader, const std::array<cons
 
     shader->Use();
     shader->SetUniform("skybox", 0);   // sampler reads unit 0
+}
+
+void Scene::NextPlaceable()
+{
+    if (currentPlaceable + 1 > placeables.size()) {
+        currentPlaceable = 0;
+        printf("Placeable index reset to 0.\n");
+    }
+    else {
+        currentPlaceable++;
+		printf("Placeable index incremented to: %d\n", currentPlaceable);
+    }
+}
+
+int Scene::Identify(double lastX, double lastY)
+{
+    GLbyte color[4];
+    GLfloat depth;
+    GLuint index;
+
+    GLint x = (GLint)lastX;
+    GLint y = (GLint)lastY;
+
+    int newy = camera.GetResolution().y - y;    // OpenGL's origin is at the bottom-left corner, so we need to flip the y-coordinate
+
+    // Read the pixel color, depth, and stencil index at the clicked position
+    glReadPixels(x, newy, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
+    glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
+    glReadPixels(x, newy, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
+
+    // if the depth is 1.0, it means the click was on the background (no object), so we return false
+    if (depth < 1) {
+        return index;
+    }
+    return 0;
+}
+
+bool Scene::ConvertToWorld(double lastX, double lastY, glm::vec3& worldCoordinates)
+{
+    GLbyte color[4];
+    GLfloat depth;
+    GLuint index;
+
+    GLint x = (GLint)lastX;
+    GLint y = (GLint)lastY;
+
+	int newy = camera.GetResolution().y - y;    // OpenGL's origin is at the bottom-left corner, so we need to flip the y-coordinate
+
+	// Read the pixel color, depth, and stencil index at the clicked position
+    glReadPixels(x, newy, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
+    glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
+    glReadPixels(x, newy, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
+
+    printf("Clicked on pixel %d, %d, color %02hhx%02hhx%02hhx%02hhx, depth %f, stencil index %u\n", x, y, color[0], color[1], color[2], color[3], depth, index);
+    
+	// if the depth is 1.0, it means the click was on the background (no object), so we return false
+    if (depth < 1) {
+        // unProject converts screen coordinates back to world coordinates - in exactly reverse order of the projection and view transformations
+        // It takes the screen coordinates (x, y, depth) and transforms them back to world coordinates using the inverse of the view and projection matrices.
+        // screen coordinates + depth -> NDC -> clip space (inverse projection) -> eye space (inverse view) -> world space
+
+        // NDC
+        // we use viewport to map the window coordinates to NDC (x0 = 0; y0 = 0 -> bottom-left corner)
+        // divided by width and height to normalize to [0, 1], then times 2 and minus 1 to map to [-1, 1]
+        // ndc.x = 2·(winX − x0) / width − 1
+        // ndc.y = 2·(winY − y0) / height − 1
+        // ndc.z = 2·winZ − 1
+
+        // (ndc.x, ndc.y, ndc.z, 1) -> add homogeneous coordinate for matrix multiplication
+
+        // multiply by inverse projection matrix to get eye coordinates, then multiply by inverse view matrix to get world coordinates
+        // vec4 obj = inverse(proj * view) * ndc;
+        // inverse(proj * view) = inverse(view) * inverse(proj)
+
+        // Finally, we divide by the w component to get the 3D world coordinates.
+        // obj /= obj.w;
+
+        glm::vec3 screenX = glm::vec3(x, newy, depth);
+        glm::mat4 view = camera.GetViewMatrix();
+        glm::mat4 projection = camera.GetProjectionMatrix();
+        glm::vec4 viewPort = glm::vec4(0, 0, camera.GetResolution().x, camera.GetResolution().y);
+
+        worldCoordinates = glm::unProject(screenX, view, projection, viewPort);
+
+        printf("unProject [%f,%f,%f]\n", worldCoordinates.x, worldCoordinates.y, worldCoordinates.z);
+
+        return true;
+    }
+    return false;
+}
+
+void Scene::PlaceAt(const glm::vec3& worldCoordinates)
+{
+    if (placeables.empty()) {
+        printf("No placeables available to place.\n");
+		return;
+    }
+
+	Placeable& placeable = placeables.at(currentPlaceable);
+
+	auto transform = std::make_shared<TransformationComposite>();
+	transform->Add(std::make_shared<Translation>(worldCoordinates));
+
+    DrawableObject* obj = AddObject(placeable.model, placeable.shader, transform, true);
+
+    if (placeable.texture != nullptr) {
+        obj->SetTexture(placeable.texture);
+        placeable.shader->Use();
+        placeable.shader->SetUniform("textureUnitID", 0);
+    }
+
+    printf("Placed new object at coordinates: (%f, %f, %f)\n", worldCoordinates.x, worldCoordinates.y, worldCoordinates.z);
+
+    placedCount++;
+}
+
+void Scene::Remove(int index)
+{
+    for (auto it = objects.begin(); it != objects.end(); ++it) {
+        if (it->second == index) {
+            objects.erase(it);
+			printf("Removed object with index: %d\n", index);
+            break;
+        }
+    }
+}
+
+void Scene::SpawnMoving(glm::vec3 source, glm::vec3 destination)
+{
+    if (placeables.empty()) {
+        printf("No placeables available to place.\n");
+        return;
+    }
+
+    printf("Spawning a moving object from (%f, %f, %f) to (%f, %f, %f)\n", source.x, source.y, source.z, destination.x, destination.y, destination.z);
+
+    Placeable& placeable = placeables.at(currentPlaceable);
+
+    auto transform = std::make_shared<TransformationComposite>();
+    transform->Add(std::make_shared<DynamicTranslation>(source, destination, 2.0f));
+
+    DrawableObject* obj = AddObject(placeable.model, placeable.shader, transform, true);
+
+    if (placeable.texture != nullptr) {
+        obj->SetTexture(placeable.texture);
+        placeable.shader->Use();
+        placeable.shader->SetUniform("textureUnitID", 0);
+    }
+
+    placedCount++;
 }

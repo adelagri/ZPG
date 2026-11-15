@@ -131,6 +131,7 @@
     <ClCompile Include="ClockHands.cpp" />
     <ClCompile Include="CubeMap.cpp" />
     <ClCompile Include="DrawableObject.cpp" />
+    <ClCompile Include="ClassroomScene.cpp" />
     <ClCompile Include="ForestScene.cpp" />
     <ClCompile Include="glad.cpp" />
     <ClCompile Include="LightObserver.cpp" />
@@ -153,12 +154,18 @@
     <ClInclude Include="ClockHands.h" />
     <ClInclude Include="CubeMap.h" />
     <ClInclude Include="DrawableObject.h" />
+    <ClInclude Include="ClassroomScene.h" />
     <ClInclude Include="ForestScene.h" />
     <ClInclude Include="LightObserver.h" />
     <ClInclude Include="Light.h" />
     <ClInclude Include="Material.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="Models\bushes.h" />
+    <ClInclude Include="Models\classroom\chair.h" />
+    <ClInclude Include="Models\classroom\doorWithFrame.h" />
+    <ClInclude Include="Models\classroom\room.h" />
+    <ClInclude Include="Models\classroom\table.h" />
+    <ClInclude Include="Models\classroom\whiteboard.h" />
     <ClInclude Include="Models\clock.h" />
     <ClInclude Include="Models\earth.h" />
     <ClInclude Include="Models\fiona.h" />
@@ -183,10 +190,9 @@
     <ClInclude Include="ShaderProgram.h" />
     <ClInclude Include="SolarSystemScene.h" />
     <ClInclude Include="SphereScene.h" />
-    <ClInclude Include="square.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TextureScene.h" />
-    <ClInclude Include="texture\stb_image.h" />
+    <ClInclude Include="textures\stb_image.h" />
     <ClInclude Include="Transformation.h" />
     <ClInclude Include="VertexAttributes.h" />
   </ItemGroup>
@@ -216,12 +222,22 @@
     <None Include="shaders\light.vert" />
     <None Include="shaders\plain.vert" />
     <None Include="shaders\solar-sys.vert" />
+    <None Include="shaders\texture\chair.vert" />
+    <None Include="shaders\texture\chair_tex.frag" />
+    <None Include="shaders\texture\door.vert" />
+    <None Include="shaders\texture\door_tex.frag" />
     <None Include="shaders\texture\plain_tex.frag" />
     <None Include="shaders\texture\plain_tex_const.frag" />
+    <None Include="shaders\texture\room.vert" />
+    <None Include="shaders\texture\room_tex.frag" />
     <None Include="shaders\texture\shrek.vert" />
     <None Include="shaders\texture\shrek_tex.frag" />
     <None Include="shaders\texture\skybox_tex.frag" />
     <None Include="shaders\texture\skybox.vert" />
+    <None Include="shaders\texture\table.vert" />
+    <None Include="shaders\texture\table_tex.frag" />
+    <None Include="shaders\texture\whiteboard.vert" />
+    <None Include="shaders\texture\whiteboard_tex.frag" />
     <None Include="shaders\tree.frag" />
     <None Include="shaders\tree.vert" />
   </ItemGroup>

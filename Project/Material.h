@@ -7,5 +7,5 @@ struct Material
 	float ambient = 1.0f;
 	float diffuse = 1.0f;
 	float specular = 1.0f;
-	float shininess = 32.0f;	// How shiny the material is (specular exponent)
+	float shininess = 64.0f;	// How shiny the material is (specular exponent)
 };

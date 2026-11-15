@@ -24,41 +24,41 @@ TextureScene::TextureScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f
 	Model* loginModel = AddModel(login, LAYOUT_POS_NORMAL);
 
 	SetSkybox(skyModel, skyShader, {
-		"texture/cubemap/posx.jpg",   // +X
-		"texture/cubemap/negx.jpg",    // -X
-		"texture/cubemap/posy.jpg",     // +Y
-		"texture/cubemap/negy.jpg",  // -Y
-		"texture/cubemap/posz.jpg",   // +Z
-		"texture/cubemap/negz.jpg"     // -Z
+		"textures/cubemap/posx.jpg",   // +X
+		"textures/cubemap/negx.jpg",    // -X
+		"textures/cubemap/posy.jpg",     // +Y
+		"textures/cubemap/negy.jpg",  // -Y
+		"textures/cubemap/posz.jpg",   // +Z
+		"textures/cubemap/negz.jpg"     // -Z
 	});
 
 	auto plainTransform = std::make_shared<TransformationComposite>();
 	plainTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 0.0f)));
 	plainTransform->Add(std::make_shared<Scale>(glm::vec3(60.0f, 1.0f, 60.0f)));
 
-	Texture* plainTexture = AddTexture("texture/grass.jpg");
+	Texture* plainTexture = AddTexture("textures/grass.png");
 	plainShader->Use();
 	plainShader->SetUniform("textureUnitID", 0);
 
-	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform);
+	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform, false);
 	plainObject->SetTexture(plainTexture);
 
 	auto shrekTransform = std::make_shared<TransformationComposite>();
 	shrekTransform->Add(std::make_shared<Translation>(glm::vec3(2.0f, -1.0f, 5.0f)));
 	shrekTransform->Add(std::make_shared<Scale>(glm::vec3(1.0f)));
 
-	Texture* shrekTexture = AddTexture("texture/shrek.png");
+	Texture* shrekTexture = AddTexture("textures/shrek.png");
 	shrekShader->Use();
 	shrekShader->SetUniform("textureUnitID", 0);
 
-	DrawableObject* shrekObject = AddObject(shrekModel, shrekShader, shrekTransform);
+	DrawableObject* shrekObject = AddObject(shrekModel, shrekShader, shrekTransform, true);
 	shrekObject->SetTexture(shrekTexture);
 
 	auto loginTransform = std::make_shared<TransformationComposite>();
 	loginTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, 0.0f, 5.0f)));
 	loginTransform->Add(std::make_shared<Scale>(glm::vec3(0.5f)));
 
-	AddObject(loginModel, loginShader, loginTransform);
+	AddObject(loginModel, loginShader, loginTransform, true);
 }
 
 void TextureScene::Update(float deltaTime)
