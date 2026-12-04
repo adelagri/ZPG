@@ -5,13 +5,13 @@
 */
 
 #include "ForestScene.h"
-#include "tree.h"
-#include "bushes.h"
-#include "plain.h"
+
+#include "forest/tree.h"
+#include "forest/bushes.h"
+#include "forest/plain.h"
 #include "clock.h"
 #include "sphere.h"
 #include "login.h"
-
 #include "ClockHands.h"
 
 namespace
@@ -24,21 +24,17 @@ namespace
 	}
 }
 
-ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 0.1f, 0.0f), 1.0f, 0.35f, 0.45f)
+ForestScene::ForestScene(Camera& camera) : Scene(camera)
 {
-	ShaderProgram* treeShader = AddShaderProgram("shaders/tree.vert", "shaders/light/forest-blinn.frag");
-	ShaderProgram* bushShader = AddShaderProgram("shaders/bush.vert", "shaders/light/forest-blinn.frag");
-	clockShader = AddShaderProgram("shaders/clock.vert", "shaders/light/forest-blinn.frag");
-	ShaderProgram* plainShader = AddShaderProgram("shaders/texture/plain.vert", "shaders/texture/plain_tex.frag");
-	ShaderProgram* fireflyShader = AddShaderProgram("shaders/firefly.vert", "shaders/light/firefly-const.frag");
-	ShaderProgram* loginShader = AddShaderProgram("shaders/login.vert", "shaders/light/forest-blinn.frag");
+	// Add shader programs
+	ShaderProgram* treeShader = AddShaderProgram("shaders/forest/tree.vert", "shaders/forest/forest-blinn.frag");
+	ShaderProgram* bushShader = AddShaderProgram("shaders/forest/bush.vert", "shaders/forest/forest-blinn.frag");
+	clockShader = AddShaderProgram("shaders/forest/clock.vert", "shaders/forest/forest-blinn.frag");
+	ShaderProgram* plainShader = AddShaderProgram("shaders/forest/plain.vert", "shaders/forest/plain_tex.frag");
+	ShaderProgram* fireflyShader = AddShaderProgram("shaders/forest/firefly.vert", "shaders/forest/firefly-const.frag");
+	ShaderProgram* loginShader = AddShaderProgram("shaders/login.vert", "shaders/forest/forest-blinn.frag");
 
-	light.Attach(treeShader);
-	light.Attach(bushShader);
-	light.Attach(clockShader);
-	light.Attach(plainShader);
-	light.Attach(loginShader);
-
+	// Add models
 	Model* treeModel = AddModel(tree, LAYOUT_POS_NORMAL);
 	Model* bushModel = AddModel(bushes, LAYOUT_POS_NORMAL);
 	Model* clockModel = AddModel(clockMod, LAYOUT_POS_NORMAL_COLOR);
@@ -46,6 +42,38 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 	Model* fireflyModel = AddModel(sphere, LAYOUT_POS_NORMAL);
 	Model* loginModel = AddModel(login, LAYOUT_POS_NORMAL);
 
+	// Add fireflies
+	for (int i = 0; i < 8; i++) {
+		float x = RandomFloat(-5.0f, 5.0f);
+		float y = RandomFloat(0.0f, 1.0f);
+		float z = RandomFloat(-5.0f, 5.0f);
+		auto fireflyTransform = std::make_shared<TransformationComposite>();
+		fireflyTransform->Add(std::make_shared<DynamicRotation>(RandomFloat(10.0f, 20.0f), glm::vec3(0, 1, 0)));
+		fireflyTransform->Add(std::make_shared<Translation>(glm::vec3(x, 4, z)));
+
+		fireflyTransform->Add(std::make_shared<DynamicRotation>(RandomFloat(10.0f, 20.0f), glm::vec3(1, 0, 0)));
+		fireflyTransform->Add(std::make_shared<Translation>(glm::vec3(x, y, z)));
+		fireflyTransform->Add(std::make_shared<Scale>(glm::vec3(0.02f)));
+
+		AddObject(fireflyModel, fireflyShader, fireflyTransform, false);
+
+		AddLight(Light::Point(glm::vec3(0.0f, 0.1f, 0.0f), 4.0f, 0.8f, 1.5f, glm::vec3(1.0f, 1.0f, 0.73f)), fireflyTransform);
+	}
+	
+	AddLight(Light::Spot(glm::vec3(0.0f), glm::vec3(0, 0, -1), 3.0f, 0.09f, 0.032f, 10.0f, 25.0f),
+		nullptr, true)->SetOn(false);
+
+	// Connect the lights to the shaders
+	ConnectLights(treeShader);
+	ConnectLights(bushShader);
+	ConnectLights(clockShader);
+	ConnectLights(plainShader);
+	ConnectLights(loginShader);
+
+	// Load textures
+	Texture* plainTexture = AddTexture("textures/grass.png");
+
+	// Add trees and bushes at random positions
 	for (int i = 0; i < 74; i++) {
 		float x = RandomFloat(-30.0f, 30.0f);
 		float z = RandomFloat(-0.8f, 20.0f);
@@ -80,40 +108,23 @@ ForestScene::ForestScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 
 	clockTransform->Add(std::make_shared<Translation>(glm::vec3(1.0f, 0.3f, 4.5f)));
 	clockTransform->Add(std::make_shared<Rotation>(-180.0f, glm::vec3(0, 1, 0)));
 	clockTransform->Add(std::make_shared<Scale>(glm::vec3(-0.5f, 0.5f, 0.5f)));
-
 	AddObject(clockModel, clockShader, clockTransform, false);
 
 	auto plainTransform = std::make_shared<TransformationComposite>();
 	plainTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 0.0f)));
 	plainTransform->Add(std::make_shared<Scale>(glm::vec3(60.0f, 1.0f, 60.0f)));
-
-	Texture* plainTexture = AddTexture("textures/grass.png");
-	plainShader->Use();
-	plainShader->SetUniform("textureUnitID", 0);
-
-	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform, false);
-	plainObject->SetTexture(plainTexture);
-
-	auto fireflyTransform = std::make_shared<TransformationComposite>();
-	fireflyTransform->Add(std::make_shared<DynamicRotation>(12.0f, glm::vec3(0, 1, 0)));
-	fireflyTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, 0.1f, -6.0f)));
-	fireflyTransform->Add(std::make_shared<Scale>(glm::vec3(0.08f)));
-
-	AddObject(fireflyModel, fireflyShader, fireflyTransform, false);
+	DrawableObject* plainObject = AddObject(plainModel, plainShader, plainTransform, false, plainTexture);
+	plainObject->SetMaterial({ 1.0f, 1.0f, 0.2f, 32.0f });	// Set the material properties for the plain
 
 	auto loginTransform = std::make_shared<TransformationComposite>();
 	loginTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, 0.0f, 5.0f)));
 	loginTransform->Add(std::make_shared<Scale>(glm::vec3(0.5f)));
-
 	AddObject(loginModel, loginShader, loginTransform, false);
-
-	lightTransform = fireflyTransform;
 }
 
-void ForestScene::Update(float deltaTime)
+void ForestScene::OnUpdate(float deltaTime)
 {
 	ClockHands::Update(clockShader);	// Update the clock hands based on the current time
-	light.SetPosition(glm::vec3(lightTransform->GetMatrix()[3]));	// Update the light position based on the sphere's transformation, notifies observers of the change
 }
 
 glm::vec3 ForestScene::ClearColor() const

@@ -50,13 +50,12 @@ void ShaderProgram::Use()
 	glUseProgram(Id);
 }
 
-void ShaderProgram::SetUniform(const char* name, int value)
+void ShaderProgram::SetUniform(const char* name, int value, bool required)
 {
 	GLint location = glGetUniformLocation(Id, name);
-	if (location == -1)
+	if (location == -1 && required)
 	{
 		std::cerr << "Error: uniform '" << name << "' not found in shader program." << std::endl;
-		exit(-1);
 	}
 	glUniform1i(location, value);
 }
@@ -67,7 +66,6 @@ void ShaderProgram::SetUniform(const char* name, float value, bool required)
 	if (location == -1 && required)
 	{
 		std::cerr << "Error: uniform '" << name << "' not found in shader program." << std::endl;
-		exit(-1);
 	}
 	glUniform1f(location, value);
 }
@@ -78,7 +76,6 @@ void ShaderProgram::SetUniform(const char* name, const glm::vec3& value, bool re
 	if (location == -1 && required)
 	{
 		std::cerr << "Error: uniform '" << name << "' not found in shader program." << std::endl;
-		exit(-1);
 	}
 	glUniform3f(location, value.x, value.y, value.z);
 }
@@ -89,7 +86,6 @@ void ShaderProgram::SetUniform(const char* name, const glm::mat4& matrix)
 	if (location == -1)
 	{
 		std::cerr << "Error: uniform '" << name << "' not found in shader program." << std::endl;
-		exit(-1);
 	}
 	glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
@@ -105,8 +101,31 @@ void ShaderProgram::Update(const Camera& camera)
 void ShaderProgram::Update(const Light& light)
 {
 	Use();
-	SetUniform("lightPosition", light.GetPosition(), false);
-	SetUniform("attConstant", light.GetConstant(), false);
-	SetUniform("attLinear", light.GetLinear(), false);
-	SetUniform("attQuadratic", light.GetQuadratic(), false);
+
+	/*
+	struct Light {
+		int type;
+		vec3 position;
+		vec3 color;
+		vec3 direction;
+		float constant;
+		float linear;
+		float quadratic;
+		float innerCutoff;
+		float outerCutoff;
+		int on;
+	};
+	*/
+
+	const std::string p = "lights[" + std::to_string(light.GetIndex()) + "].";
+	SetUniform((p + "type").c_str(), static_cast<int>(light.GetType()), false);
+	SetUniform((p + "position").c_str(), light.GetPosition(), false);
+	SetUniform((p + "color").c_str(), light.GetColor(), false);
+	SetUniform((p + "direction").c_str(), light.GetDirection(), false);
+	SetUniform((p + "constant").c_str(), light.GetConstant(), false);
+	SetUniform((p + "linear").c_str(), light.GetLinear(), false);
+	SetUniform((p + "quadratic").c_str(), light.GetQuadratic(), false);
+	SetUniform((p + "innerCutoff").c_str(), light.GetInnerCutoff(), false);
+	SetUniform((p + "outerCutoff").c_str(), light.GetOuterCutoff(), false);
+	SetUniform((p + "on").c_str(), light.IsOn() ? 1 : 0, false);
 }

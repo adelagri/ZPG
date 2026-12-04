@@ -23,15 +23,24 @@ struct Placeable
 	Texture* texture;   // may be nullptr if the object has no texture
 };
 
+// Represents a light in the scene, along with its transformation and whether it follows the camera
+struct SceneLight
+{
+    std::unique_ptr<Light> light;
+	std::shared_ptr<Transformation> transform;
+	bool followCamera = false;                  // true -> the light's position and direction will be updated to follow the camera
+};
+
 class Scene {
 public:
     virtual ~Scene() = default;
 
-    virtual void Update(float deltaTime) {}        // Update the scene (light, clock, ...)
+    void Update(float deltaTime);        // Update the scene (light, clock, ...)
     virtual glm::vec3 ClearColor() const;
 
     void Draw();
-    DrawableObject* AddObject(Model* model, ShaderProgram* shader, std::shared_ptr<Transformation> transformation, bool identity);
+    DrawableObject* AddObject(Model* model, ShaderProgram* shader,
+		std::shared_ptr<Transformation> transformation, bool identity, Texture* texture = nullptr); // texture is optional
 
 
     void NextPlaceable();
@@ -41,6 +50,8 @@ public:
     void PlaceAt(const glm::vec3& worldCoordinates);
     void Remove(int index);
     void SpawnMoving(glm::vec3 source, glm::vec3 destination);
+
+	void ToggleFlashlight();  // Toggle the flashlight on/off
 
 protected:
     Scene(Camera& camera) : camera(camera) {}
@@ -52,7 +63,14 @@ protected:
 	void AddPlaceable(const Placeable& placeable);
     void AddLogin(glm::vec3 position, float scale);
 
+    Light* AddLight(Light light,
+        std::shared_ptr<Transformation> transform = nullptr, bool followCamera = false);
+
+	void ConnectLights(ShaderProgram* shader);  // Set the light uniforms in the given shader program
+
     void SetSkybox(Model* model, ShaderProgram* shader, const std::array<const char*, 6>& faces);
+
+	virtual void OnUpdate(float deltaTime) {}  // Override this method in derived classes to implement scene-specific update logic
 
 private:
     Camera& camera;
@@ -63,6 +81,7 @@ private:
     std::unique_ptr<DrawableObject> skyboxObject;
     std::vector<std::pair<std::unique_ptr<DrawableObject>, int>> objects;
 	std::vector<Placeable> placeables;  // List of placeable objects in the scene
+    std::vector<SceneLight> lights;
 
 	int identityIdx = 1; // Unique identifier for each object in the scene, used for stencil buffer operations
 	int currentPlaceable = 0;   // Index of the currently selected placeable object

@@ -18,6 +18,7 @@ public:
 	DrawableObject(Model* model, ShaderProgram* shader, std::shared_ptr<Transformation> transformation);
 	void Draw();
 
+	void SetMaterial(const Material& m);
 	void SetTexture(Texture* tex);
 
 	std::shared_ptr<Transformation> transformation; // Transformation component for the object

@@ -19,11 +19,19 @@ void DrawableObject::Draw()
 	shader->Use();
 	if (texture) {
 		texture->Bind(0);	// Bind the texture to texture unit 0
+		shader->SetUniform("textureUnitID", 0, false);	// Set the texture unit uniform in the shader
 	}
-	shader->SetUniform("modelMatrix", transformation->GetMatrix());	// Set the model matrix uniform in the shader
-	shader->SetUniform("material", glm::vec3(material.ambient, material.diffuse, material.specular), false);
-	shader->SetUniform("shininess", material.shininess, false);
+	shader->SetUniform("modelMatrix", transformation->GetMatrix());
+	shader->SetUniform("material.ambient", material.ambient, false);
+	shader->SetUniform("material.diffuse", material.diffuse, false);
+	shader->SetUniform("material.specular", material.specular, false);
+	shader->SetUniform("material.shininess", material.shininess, false);
 	model->Draw();
+}
+
+void DrawableObject::SetMaterial(const Material& m)
+{
+	material = m;
 }
 
 void DrawableObject::SetTexture(Texture* tex)

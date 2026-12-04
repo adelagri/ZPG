@@ -31,7 +31,10 @@ Texture::Texture(const char* path)
 
 Texture::~Texture()
 {
-	if (id != 0) glDeleteTextures(1, &id);	// delete the texture if it was created
+	if (id != 0)
+	{
+		glDeleteTextures(1, &id);	// delete the texture if it was created
+	}
 }
 
 void Texture::Bind(int unit) const

@@ -14,22 +14,40 @@
 #include "classroom/doorWithFrame.h"
 #include "login.h"
 
-ClassroomScene::ClassroomScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 1.2f, 3.8f), 1.0f, 0.09f, 0.032f)
+namespace
 {
-	ShaderProgram* skyShader = AddShaderProgram("shaders/texture/skybox.vert", "shaders/texture/skybox_tex.frag");
-	ShaderProgram* roomShader = AddShaderProgram("shaders/texture/room.vert", "shaders/texture/room_tex.frag");
-	ShaderProgram* chairShader = AddShaderProgram("shaders/texture/chair.vert", "shaders/texture/chair_tex.frag");
-	ShaderProgram* tableShader = AddShaderProgram("shaders/texture/table.vert", "shaders/texture/table_tex.frag");
-	ShaderProgram* whiteboardShader = AddShaderProgram("shaders/texture/whiteboard.vert", "shaders/texture/whiteboard_tex.frag");
-	ShaderProgram* doorShader = AddShaderProgram("shaders/texture/door.vert", "shaders/texture/door_tex.frag");
-	ShaderProgram* loginShader = AddShaderProgram("shaders/login.vert", "shaders/default.frag");
+	// Helper function to create a composite transformation
+	std::shared_ptr<TransformationComposite> MakeTransform(const glm::vec3& position, float yawDeg = 0.0f, float scale = 1.0f)
+	{
+		auto t = std::make_shared<TransformationComposite>();
+		t->Add(std::make_shared<Translation>(position));
+		if (yawDeg != 0.0f) {
+			t->Add(std::make_shared<Rotation>(yawDeg, glm::vec3(0.0f, 1.0f, 0.0f)));
+		}
+		if (scale != 1.0f) {
+			t->Add(std::make_shared<Scale>(glm::vec3(scale)));
+		}
+		return t;
+	}
+}
 
-	light.Attach(roomShader);
-	light.Attach(doorShader);
-	light.Attach(tableShader);
-	light.Attach(chairShader);
-	light.Attach(whiteboardShader);
+ClassroomScene::ClassroomScene(Camera& camera) : Scene(camera)
+{
+	// Add shader programs
+	ShaderProgram* skyShader = AddShaderProgram("shaders/classroom/skybox.vert", "shaders/classroom/skybox_tex.frag");
+	ShaderProgram* roomShader = AddShaderProgram("shaders/classroom/tex.vert", "shaders/classroom/tex.frag");
+	ShaderProgram* loginShader = AddShaderProgram("shaders/login.vert", "shaders/login_blinn.frag");
 
+	//AddLight(Light::Directional(glm::vec3(8.0f, 5.0f, 2.0f), glm::vec3(1.0f, 1.0f, 0.5f)));
+	//AddLight(Light::Point(glm::vec3(0.0f, 1.8f, 0.0f), 3.0f, 0.5f, 0.08f, glm::vec3(1.0f)), nullptr, true);
+	AddLight(Light::Spot(glm::vec3(0.0f), glm::vec3(0, 0, -1), 3.0f, 0.09f, 0.032f, 10.0f, 25.0f), nullptr,
+		true)->SetOn(false);
+
+	// Connect the lights to the shaders
+	ConnectLights(roomShader);
+	ConnectLights(loginShader);
+
+	// Add models
 	Model* skyModel = AddModel(skybox, LAYOUT_POS_NORMAL_TEXCOORD);
 	Model* roomModel = AddModel(room, LAYOUT_POS_NORMAL_TEXCOORD);
 	Model* chairModel = AddModel(chair, LAYOUT_POS_NORMAL_TEXCOORD);
@@ -38,6 +56,7 @@ ClassroomScene::ClassroomScene(Camera& camera) : Scene(camera), light(glm::vec3(
 	Model* doorModel = AddModel(doorWithFrame, LAYOUT_POS_NORMAL_TEXCOORD);
 	Model* loginModel = AddModel(login, LAYOUT_POS_NORMAL);
 
+	// Set up the skybox
 	SetSkybox(skyModel, skyShader, {
 		"textures/cubemap/posx.jpg",   // +X
 		"textures/cubemap/negx.jpg",    // -X
@@ -45,136 +64,43 @@ ClassroomScene::ClassroomScene(Camera& camera) : Scene(camera), light(glm::vec3(
 		"textures/cubemap/negy.jpg",  // -Y
 		"textures/cubemap/posz.jpg",   // +Z
 		"textures/cubemap/negz.jpg"     // -Z
-		});
+	});
+
+	// Load textures
+	Texture* roomTexture = AddTexture("textures/EB408.png");
+	Texture* doorTexture = AddTexture("textures/door.png");
+	Texture* tableTexture = AddTexture("textures/table.png");
+	Texture* chairTexture = AddTexture("textures/chair.png");
+	Texture* whiteboardTexture = AddTexture("textures/phong.png");
 
 	// Set up the room
-	auto roomTransform = std::make_shared<TransformationComposite>();
-	roomTransform->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 0.0f)));
+	DrawableObject* roomObject = AddObject(roomModel, roomShader, MakeTransform(glm::vec3(0.0f, -1.0f, 0.0f)), false, roomTexture);
+	roomObject->SetMaterial({ 1.0f, 1.0f, 0.3f, 32.0f });
+	AddObject(doorModel, roomShader, MakeTransform(glm::vec3(-2.43f, -1.0f, 7.81f)), true, doorTexture);
+	AddObject(whiteboardModel, roomShader, MakeTransform(glm::vec3(-3.8f, -1.0f, 3.5f)), true, whiteboardTexture);
+	AddObject(loginModel, loginShader, MakeTransform(glm::vec3(-3.6f, -0.5f, 6.0f), 90.0f, 0.5f), true);
 
-	Texture* roomTexture = AddTexture("textures/EB408.png");
-	roomShader->Use();
-	roomShader->SetUniform("textureUnitID", 0);
+	// Set up the tables and chairs
+	// Two rows, each with three desks and chairs
+	const float rowX[] = { 0.0f, 2.0f };     // x position of each row
+	const int desksPerRow = 3;
+	const float firstDeskZ = 1.5f;           // z of the first desk in a row
+	const float deskSpacing = 1.8f;
+	const glm::vec3 chairOffset(0.5f, 0.0f, 0.0f);
 
-	DrawableObject* roomObject = AddObject(roomModel, roomShader, roomTransform, false);
-	roomObject->SetTexture(roomTexture);
+	for (float x : rowX) {
+		for (int i = 0; i < desksPerRow; i++) {
+			glm::vec3 deskPos(x, -1.0f, firstDeskZ + i * deskSpacing);
+			AddObject(tableModel, roomShader, MakeTransform(deskPos, -90.0f), true, tableTexture);
+			AddObject(chairModel, roomShader, MakeTransform(deskPos + chairOffset, -90.0f), true, chairTexture);
+		}
+	}
 
-	// Set up the door
-	auto doorTransform = std::make_shared<TransformationComposite>();
-	doorTransform->Add(std::make_shared<Translation>(glm::vec3(-2.43f, -1.0f, 7.81f)));
-	DrawableObject* doorObject = AddObject(doorModel, doorShader, doorTransform, true);
-
-	Texture* doorTexture = AddTexture("textures/door.png");
-	doorShader->Use();
-	doorShader->SetUniform("textureUnitID", 0);
-
-	doorObject->SetTexture(doorTexture);
-	
-	// Set up the tables
-	auto tableTransform1 = std::make_shared<TransformationComposite>();
-	tableTransform1->Add(std::make_shared<Translation>(glm::vec3(2.0f, -1.0f, 1.5f)));
-	tableTransform1->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* tableObject1 = AddObject(tableModel, tableShader, tableTransform1, true);
-
-	auto tableTransform2 = std::make_shared<TransformationComposite>();
-	tableTransform2->Add(std::make_shared<Translation>(glm::vec3(2.0f, -1.0f, 3.3f)));
-	tableTransform2->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* tableObject2 = AddObject(tableModel, tableShader, tableTransform2, true);
-
-	auto tableTransform3 = std::make_shared<TransformationComposite>();
-	tableTransform3->Add(std::make_shared<Translation>(glm::vec3(2.0f, -1.0f, 5.1f)));
-	tableTransform3->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* tableObject3 = AddObject(tableModel, tableShader, tableTransform3, true);
-
-	auto tableTransform4 = std::make_shared<TransformationComposite>();
-	tableTransform4->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 1.5f)));
-	tableTransform4->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* tableObject4 = AddObject(tableModel, tableShader, tableTransform4, true);
-
-	auto tableTransform5 = std::make_shared<TransformationComposite>();
-	tableTransform5->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 3.3f)));
-	tableTransform5->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* tableObject5 = AddObject(tableModel, tableShader, tableTransform5, true);
-
-	auto tableTransform6 = std::make_shared<TransformationComposite>();
-	tableTransform6->Add(std::make_shared<Translation>(glm::vec3(0.0f, -1.0f, 5.1f)));
-	tableTransform6->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* tableObject6 = AddObject(tableModel, tableShader, tableTransform6, true);
-
-	Texture* tableTexture = AddTexture("textures/table.png");
-	tableShader->Use();
-	tableShader->SetUniform("textureUnitID", 0);
-
-	tableObject1->SetTexture(tableTexture);
-	tableObject2->SetTexture(tableTexture);
-	tableObject3->SetTexture(tableTexture);
-	tableObject4->SetTexture(tableTexture);
-	tableObject5->SetTexture(tableTexture);
-	tableObject6->SetTexture(tableTexture);
-
-	// Set up the chairs
-	auto chairTransform1 = std::make_shared<TransformationComposite>();
-	chairTransform1->Add(std::make_shared<Translation>(glm::vec3(0.5f, -1.0f, 1.5f)));
-	chairTransform1->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* chairObject1 = AddObject(chairModel, chairShader, chairTransform1, true);
-
-	auto chairTransform2 = std::make_shared<TransformationComposite>();
-	chairTransform2->Add(std::make_shared<Translation>(glm::vec3(0.5f, -1.0f, 3.3f)));
-	chairTransform2->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* chairObject2 = AddObject(chairModel, chairShader, chairTransform2, true);
-
-	auto chairTransform3 = std::make_shared<TransformationComposite>();
-	chairTransform3->Add(std::make_shared<Translation>(glm::vec3(0.5f, -1.0f, 5.1f)));
-	chairTransform3->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* chairObject3 = AddObject(chairModel, chairShader, chairTransform3, true);
-
-	auto chairTransform4 = std::make_shared<TransformationComposite>();
-	chairTransform4->Add(std::make_shared<Translation>(glm::vec3(2.5f, -1.0f, 1.5f)));
-	chairTransform4->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* chairObject4 = AddObject(chairModel, chairShader, chairTransform4, true);
-
-	auto chairTransform5 = std::make_shared<TransformationComposite>();
-	chairTransform5->Add(std::make_shared<Translation>(glm::vec3(2.5f, -1.0f, 3.3f)));
-	chairTransform5->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* chairObject5 = AddObject(chairModel, chairShader, chairTransform5, true);
-
-	auto chairTransform6 = std::make_shared<TransformationComposite>();
-	chairTransform6->Add(std::make_shared<Translation>(glm::vec3(2.5f, -1.0f, 5.1f)));
-	chairTransform6->Add(std::make_shared<Rotation>(-90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	DrawableObject* chairObject6 = AddObject(chairModel, chairShader, chairTransform6, true);
-
-	Texture* chairTexture = AddTexture("textures/chair.png");
-	chairShader->Use();
-	chairShader->SetUniform("textureUnitID", 0);
-
-	chairObject1->SetTexture(chairTexture);
-	chairObject2->SetTexture(chairTexture);
-	chairObject3->SetTexture(chairTexture);
-	chairObject4->SetTexture(chairTexture);
-	chairObject5->SetTexture(chairTexture);
-	chairObject6->SetTexture(chairTexture);
-
-	// Set up the whiteboard
-	auto whiteboardTransform = std::make_shared<TransformationComposite>();
-	whiteboardTransform->Add(std::make_shared<Translation>(glm::vec3(-3.8f, -1.0f, 3.5f)));
-	DrawableObject* whiteboardObject = AddObject(whiteboardModel, whiteboardShader, whiteboardTransform, true);
-
-	Texture* whiteboardTexture = AddTexture("textures/phong.png");
-	whiteboardShader->Use();
-	whiteboardShader->SetUniform("textureUnitID", 0);
-
-	whiteboardObject->SetTexture(whiteboardTexture);
-
-	AddPlaceable({ chairShader, chairModel, chairTexture });
-
-	// Add login
-	auto loginTransform = std::make_shared<TransformationComposite>();
-	loginTransform->Add(std::make_shared<Translation>(glm::vec3(-3.6f, -0.5f, 6.0f)));
-	loginTransform->Add(std::make_shared<Rotation>(90.0f, glm::vec3(0.0f, 1.0f, 0.0f)));
-	loginTransform->Add(std::make_shared<Scale>(glm::vec3(0.5f)));
-
-	AddObject(loginModel, loginShader, loginTransform, true);
+	// Add placeable objects for the user to place in the scene
+	AddPlaceable({ roomShader, chairModel, chairTexture });
+	AddPlaceable({ roomShader, tableModel, tableTexture });
 }
 
-void ClassroomScene::Update(float deltaTime)
+void ClassroomScene::OnUpdate(float deltaTime)
 {
 }

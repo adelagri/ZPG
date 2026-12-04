@@ -19,7 +19,7 @@ out vec3 worldNormal;
 
 void main()
 {
-    vertexColor = vec3(1.0f, 1.0f, 0.83f);
+    vertexColor = vec3(1.0f, 1.0f, 0.73f);
 
     vec4 temp = modelMatrix * vec4(position,1.0f);
     worldPosition = temp.xyz / temp.w;

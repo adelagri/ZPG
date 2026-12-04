@@ -8,7 +8,6 @@ public:
 	~Texture();
 
 	void Bind(int unit = 0) const;         // activates the texture unit and binds the texture to it
-	bool IsValid() const { return id != 0; }
 
 private:
 	GLuint id = 0;

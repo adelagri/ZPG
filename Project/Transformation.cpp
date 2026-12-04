@@ -51,12 +51,14 @@ glm::mat4 TransformationComposite::GetMatrix() const
 }
 
 DynamicTranslation::DynamicTranslation(const glm::vec3& a, const glm::vec3& b, const float speed)
-	: a(a), b(b), duration(glm::length(b - a) / speed), startTime(static_cast<float>(glfwGetTime()))
+	: a(a), b(b), duration(glm::length(glm::vec3(-2, -1, 5) - glm::vec3(2, -1, 4)) / speed), startTime(static_cast<float>(glfwGetTime()))
 {
 }
 
 glm::mat4 DynamicTranslation::GetMatrix() const
 {
+	//duration = glm::length(glm::vec3(-2, -1, 5) - glm::vec3(2, -1, 4));
+
 	float t = 0.0f;
 	if (duration > 0) {
 		t = static_cast<float>((glfwGetTime() - startTime) / duration);
@@ -68,8 +70,22 @@ glm::mat4 DynamicTranslation::GetMatrix() const
 	if (t >= 1.0f) {
 		t = 1.0f; // Clamp t to 1.0 if it exceeds the duration
 	}
+	
+	glm::mat4 A = glm::mat4(glm::vec4(-1.0, 3.0, -3.0, 1.0),
+		glm::vec4(3.0, -6.0, 3.0, 0),
+		glm::vec4(-3.0, 3.0, 0, 0),
+		glm::vec4(1, 0, 0, 0));
 
-	glm::vec3 Xt = a + (b - a) * t;	// parameterized position between a and b based on t
+	glm::mat4x3 B = glm::mat4x3(glm::vec3(-2, -1, 5),
+		glm::vec3(2, 0, 7),
+		glm::vec3(1, 1, 5),
+		glm::vec3(2, -1, 4));
 
-	return glm::translate(glm::mat4(1), Xt);
+	glm::vec4 parameters = glm::vec4(t * t * t, t * t, t, 1.0f);
+
+	glm::vec3 p = parameters * A * glm::transpose(B);
+
+	//glm::vec3 Xt = a + (b - a) * t;	// parameterized position between a and b based on t
+
+	return glm::translate(glm::mat4(1), p);
 }

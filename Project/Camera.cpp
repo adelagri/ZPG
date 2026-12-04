@@ -29,6 +29,11 @@ glm::vec3 Camera::GetEye() const
 	return eye;
 }
 
+glm::vec3 Camera::GetFront() const
+{
+	return front;
+}
+
 void Camera::UpdateFront()
 {
 	float y = glm::radians(yaw);

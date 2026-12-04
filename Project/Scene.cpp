@@ -12,6 +12,21 @@ glm::vec3 Scene::ClearColor() const
 	return {0, 0, 0};
 }
 
+void Scene::Update(float deltaTime)
+{
+    for (auto& l : lights) {
+        if (l.followCamera) {   // If it's a spotlight that follows the camera, update its position and direction based on the camera's current state
+            l.light->SetPosition(camera.GetEye());
+            l.light->SetDirection(camera.GetFront());
+        }
+        else if (l.transform) { // If the light has a transformation, update its position
+            l.light->SetPosition(glm::vec3(l.transform->GetMatrix() * glm::vec4(0, 0, 0, 1)));
+        }
+    }
+
+	OnUpdate(deltaTime);  // Call the scene-specific update logic
+}
+
 void Scene::Draw()
 {
 	if (skyboxObject) { // Draw the skybox first
@@ -46,7 +61,7 @@ void Scene::AddPlaceable(const Placeable& placeable)
 	placeables.push_back(placeable);
 }
 
-DrawableObject* Scene::AddObject(Model* model, ShaderProgram* shader, std::shared_ptr<Transformation> transformation, bool identity)
+DrawableObject* Scene::AddObject(Model* model, ShaderProgram* shader, std::shared_ptr<Transformation> transformation, bool identity, Texture* texture)
 {
     if (identity) {
         objects.push_back({ std::make_unique<DrawableObject>(model, shader, transformation), identityIdx++ });
@@ -54,7 +69,12 @@ DrawableObject* Scene::AddObject(Model* model, ShaderProgram* shader, std::share
         objects.push_back({ std::make_unique<DrawableObject>(model, shader, transformation), 0 });
 	}
 
-	return objects.back().first.get();
+	DrawableObject* obj = objects.back().first.get();
+	if (texture) {
+		obj->SetTexture(texture);
+	}
+
+	return obj;
 }
 
 void Scene::AddLogin(glm::vec3 position, float scale)
@@ -66,6 +86,27 @@ void Scene::AddLogin(glm::vec3 position, float scale)
     t->Add(std::make_shared<Translation>(position));
     t->Add(std::make_shared<Scale>(glm::vec3(scale)));
     AddObject(model, shader, t, false);
+}
+
+Light* Scene::AddLight(Light light, std::shared_ptr<Transformation> transform, bool followCamera)
+{
+    SceneLight sl;
+	sl.light = std::make_unique<Light>(std::move(light));
+	sl.transform = std::move(transform);
+    sl.light->SetIndex(static_cast<int>(lights.size()));   // Set the light's index to its position in the lights vector
+    sl.followCamera = followCamera;
+
+	lights.push_back(std::move(sl));    // creates a new SceneLight and adds it to the vector
+    return lights.back().light.get();
+}
+
+void Scene::ConnectLights(ShaderProgram* shader)
+{
+	shader->Use();
+    shader->SetUniform("numberOfLights", static_cast<int>(lights.size()), false);
+    for (auto& l : lights) {
+		l.light->Attach(shader);    // Attach the shader as an observer to the light
+    }
 }
 
 void Scene::SetSkybox(Model* model, ShaderProgram* shader, const std::array<const char*, 6>& faces)
@@ -107,7 +148,7 @@ int Scene::Identify(double lastX, double lastY)
     glReadPixels(x, newy, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
     glReadPixels(x, newy, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_INT, &index);
 
-    // if the depth is 1.0, it means the click was on the background (no object), so we return false
+	// if the depth is 1.0, it means the click was on the background, so we return index 0
     if (depth < 1) {
         return index;
     }
@@ -123,7 +164,7 @@ bool Scene::ConvertToWorld(double lastX, double lastY, glm::vec3& worldCoordinat
     GLint x = (GLint)lastX;
     GLint y = (GLint)lastY;
 
-	int newy = camera.GetResolution().y - y;    // OpenGL's origin is at the bottom-left corner, so we need to flip the y-coordinate
+	int newy = camera.GetResolution().y - y;
 
 	// Read the pixel color, depth, and stencil index at the clicked position
     glReadPixels(x, newy, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
@@ -132,10 +173,8 @@ bool Scene::ConvertToWorld(double lastX, double lastY, glm::vec3& worldCoordinat
 
     printf("Clicked on pixel %d, %d, color %02hhx%02hhx%02hhx%02hhx, depth %f, stencil index %u\n", x, y, color[0], color[1], color[2], color[3], depth, index);
     
-	// if the depth is 1.0, it means the click was on the background (no object), so we return false
+	// if the depth is 1.0, the click was on the background, so we return false
     if (depth < 1) {
-        // unProject converts screen coordinates back to world coordinates - in exactly reverse order of the projection and view transformations
-        // It takes the screen coordinates (x, y, depth) and transforms them back to world coordinates using the inverse of the view and projection matrices.
         // screen coordinates + depth -> NDC -> clip space (inverse projection) -> eye space (inverse view) -> world space
 
         // NDC
@@ -227,4 +266,14 @@ void Scene::SpawnMoving(glm::vec3 source, glm::vec3 destination)
     }
 
     placedCount++;
+}
+
+void Scene::ToggleFlashlight()
+{
+    for (auto& l : lights) {
+		if (l.followCamera) {                   // If it's a spotlight that follows the camera
+			l.light->SetOn(!l.light->IsOn());   // toggle the light's on/off state
+        }
+
+    }
 }

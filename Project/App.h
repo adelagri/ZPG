@@ -27,25 +27,25 @@
 #include "SolarSystemScene.h"
 #include "SphereScene.h"
 #include "ForestScene.h"
-#include "TextureScene.h"
 #include "ClassroomScene.h"
 
 #include "login.h"
+#include "forest/bushes.h"
+#include "forest/tree.h"
+#include "forest/plain.h"
+#include "forest/terrain.h"
+#include "solarsystem/earth.h"
+#include "solarsystem/sun.h"
+#include "solarsystem/moon.h"
+#include "solarsystem/solar_panel.h"
+#include "solarsystem/rocket.h"
+#include "clock.h"
+#include "ground.h"
 #include "triangle.h"
-#include "bushes.h"
-#include "gift.h"
-#include "plain.h"
 #include "sphere.h"
 #include "suzi_flat.h"
 #include "suzi_smooth.h"
-#include "tree.h"
-#include "earth.h"
-#include "sun.h"
-#include "moon.h"
-#include "clock.h"
-#include "ground.h"
-#include "solar_panel.h"
-#include "rocket.h"
+
 
 //Include GLM  
 #include <glm/vec3.hpp> // glm::vec3
@@ -98,6 +98,8 @@ private:
 
 	bool hasFirstPosition = false;
 	glm::vec3 firstPosition;
+
+	bool flashlightOn = false;	// whether the flashlight is currently on
 
 	void OnResize(int width, int height);
 	void OnMouse(int button, int action);

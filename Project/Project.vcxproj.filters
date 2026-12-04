@@ -28,11 +28,23 @@
     <Filter Include="Headers\senes">
       <UniqueIdentifier>{b2e59dfa-7503-4e23-a580-518584bd8d3d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="shaders\texture">
-      <UniqueIdentifier>{bc9317ff-bcd4-49ed-949f-da7ee0312cdf}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Models\classroom">
       <UniqueIdentifier>{66281403-b0a2-4d79-8f1b-eb99a6e547d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shaders\classroom">
+      <UniqueIdentifier>{501b2320-ffc6-4f0a-9856-a841324b175b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shaders\forest">
+      <UniqueIdentifier>{144e7096-f9f6-43f5-9b01-ddf49fa6dcb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="shaders\solarsystem">
+      <UniqueIdentifier>{4181ee26-adac-4cc1-bebb-b6dfad1438d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Models\forest">
+      <UniqueIdentifier>{535a1756-07e6-435d-8fd7-b0a0e4fdd19e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Models\solarsystem">
+      <UniqueIdentifier>{a148e40e-b0d7-42fa-b7e9-f276bc9b85fc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -90,9 +102,6 @@
     <ClCompile Include="Texture.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
-    <ClCompile Include="TextureScene.cpp">
-      <Filter>Zdrojové soubory\scenes</Filter>
-    </ClCompile>
     <ClCompile Include="CubeMap.cpp">
       <Filter>Zdrojové soubory</Filter>
     </ClCompile>
@@ -101,13 +110,7 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Models\bushes.h">
-      <Filter>Models</Filter>
-    </ClInclude>
     <ClInclude Include="Models\gift.h">
-      <Filter>Models</Filter>
-    </ClInclude>
-    <ClInclude Include="Models\plain.h">
       <Filter>Models</Filter>
     </ClInclude>
     <ClInclude Include="Models\sphere.h">
@@ -118,12 +121,6 @@
     </ClInclude>
     <ClInclude Include="Models\suzi_smooth.h">
       <Filter>Models</Filter>
-    </ClInclude>
-    <ClInclude Include="Models\tree.h">
-      <Filter>Models</Filter>
-    </ClInclude>
-    <ClInclude Include="App.h">
-      <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="Model.h">
       <Filter>Headers</Filter>
@@ -146,15 +143,6 @@
     <ClInclude Include="Models\triangle.h">
       <Filter>Models</Filter>
     </ClInclude>
-    <ClInclude Include="Models\earth.h">
-      <Filter>Models</Filter>
-    </ClInclude>
-    <ClInclude Include="Models\sun.h">
-      <Filter>Models</Filter>
-    </ClInclude>
-    <ClInclude Include="Models\moon.h">
-      <Filter>Models</Filter>
-    </ClInclude>
     <ClInclude Include="Models\clock.h">
       <Filter>Models</Filter>
     </ClInclude>
@@ -173,9 +161,6 @@
     <ClInclude Include="VertexAttributes.h">
       <Filter>Headers</Filter>
     </ClInclude>
-    <ClInclude Include="Models\solar_panel.h">
-      <Filter>Models</Filter>
-    </ClInclude>
     <ClInclude Include="Light.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -191,9 +176,6 @@
     <ClInclude Include="ForestScene.h">
       <Filter>Headers\senes</Filter>
     </ClInclude>
-    <ClInclude Include="Models\rocket.h">
-      <Filter>Models</Filter>
-    </ClInclude>
     <ClInclude Include="Material.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -202,9 +184,6 @@
     </ClInclude>
     <ClInclude Include="Texture.h">
       <Filter>Headers</Filter>
-    </ClInclude>
-    <ClInclude Include="TextureScene.h">
-      <Filter>Headers\senes</Filter>
     </ClInclude>
     <ClInclude Include="Models\fiona.h">
       <Filter>Models</Filter>
@@ -239,46 +218,40 @@
     <ClInclude Include="Models\classroom\whiteboard.h">
       <Filter>Models\classroom</Filter>
     </ClInclude>
+    <ClInclude Include="App.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\solarsystem\earth.h">
+      <Filter>Models\solarsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\solarsystem\moon.h">
+      <Filter>Models\solarsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\solarsystem\rocket.h">
+      <Filter>Models\solarsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\solarsystem\solar_panel.h">
+      <Filter>Models\solarsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\solarsystem\sun.h">
+      <Filter>Models\solarsystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\forest\bushes.h">
+      <Filter>Models\forest</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\forest\plain.h">
+      <Filter>Models\forest</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\forest\terrain.h">
+      <Filter>Models\forest</Filter>
+    </ClInclude>
+    <ClInclude Include="Models\forest\tree.h">
+      <Filter>Models\forest</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="shaders\basic.frag">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\basic.vert">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\solar-sys.vert">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\clock.vert">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\default.frag">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\tree.frag">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\bush.frag">
-      <Filter>shaders</Filter>
-    </None>
     <None Include="shaders\login.vert">
       <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\light.vert">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\light\planet.frag">
-      <Filter>shaders\light</Filter>
-    </None>
-    <None Include="shaders\light\planet.vert">
-      <Filter>shaders\light</Filter>
-    </None>
-    <None Include="shaders\light\sun.frag">
-      <Filter>shaders\light</Filter>
-    </None>
-    <None Include="shaders\light\sun.vert">
-      <Filter>shaders\light</Filter>
     </None>
     <None Include="shaders\light\phong.vert">
       <Filter>shaders\light</Filter>
@@ -304,71 +277,59 @@
     <None Include="shaders\light\phong.frag">
       <Filter>shaders\light</Filter>
     </None>
-    <None Include="shaders\light\forest-blinn.frag">
-      <Filter>shaders\light</Filter>
+    <None Include="shaders\solarsystem\planet.frag">
+      <Filter>shaders\solarsystem</Filter>
     </None>
-    <None Include="shaders\bush.vert">
+    <None Include="shaders\solarsystem\planet.vert">
+      <Filter>shaders\solarsystem</Filter>
+    </None>
+    <None Include="shaders\solarsystem\sun.frag">
+      <Filter>shaders\solarsystem</Filter>
+    </None>
+    <None Include="shaders\solarsystem\sun.vert">
+      <Filter>shaders\solarsystem</Filter>
+    </None>
+    <None Include="shaders\forest\bush.vert">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\clock.vert">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\firefly.vert">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\firefly-const.frag">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\forest-blinn.frag">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\plain.vert">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\plain_tex.frag">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\forest\tree.vert">
+      <Filter>shaders\forest</Filter>
+    </None>
+    <None Include="shaders\classroom\skybox.vert">
+      <Filter>shaders\classroom</Filter>
+    </None>
+    <None Include="shaders\classroom\skybox_tex.frag">
+      <Filter>shaders\classroom</Filter>
+    </None>
+    <None Include="shaders\classroom\tex.frag">
+      <Filter>shaders\classroom</Filter>
+    </None>
+    <None Include="shaders\classroom\tex.vert">
+      <Filter>shaders\classroom</Filter>
+    </None>
+    <None Include="shaders\default.frag">
       <Filter>shaders</Filter>
     </None>
-    <None Include="shaders\tree.vert">
+    <None Include="shaders\login_blinn.frag">
       <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\firefly.vert">
-      <Filter>shaders</Filter>
-    </None>
-    <None Include="shaders\light\firefly-const.frag">
-      <Filter>shaders\light</Filter>
-    </None>
-    <None Include="shaders\texture\plain_tex.frag">
-      <Filter>shaders\light</Filter>
-    </None>
-    <None Include="shaders\plain.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\shrek.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\shrek_tex.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\skybox_tex.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\skybox.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\plain_tex_const.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\room.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\room_tex.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\door.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\door_tex.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\chair.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\chair_tex.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\table.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\table_tex.frag">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\whiteboard.vert">
-      <Filter>shaders\texture</Filter>
-    </None>
-    <None Include="shaders\texture\whiteboard_tex.frag">
-      <Filter>shaders\texture</Filter>
     </None>
   </ItemGroup>
 </Project>

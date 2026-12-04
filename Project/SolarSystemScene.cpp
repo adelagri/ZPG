@@ -5,23 +5,26 @@
 */
 
 #include "SolarSystemScene.h"
-#include "sun.h"
-#include "earth.h"
-#include "moon.h"
-#include "solar_panel.h"
-#include "rocket.h"
+
+#include "solarsystem/sun.h"
+#include "solarsystem/earth.h"
+#include "solarsystem/moon.h"
+#include "solarsystem/solar_panel.h"
+#include "solarsystem/rocket.h"
 
 namespace {
 	struct Body {
-		std::shared_ptr<TransformationComposite> frame,
-		transform;
+		std::shared_ptr<TransformationComposite> frame;
+		std::shared_ptr<TransformationComposite> transform;
 	};
 
 	Body MakeBody(const std::shared_ptr<TransformationComposite>& parentFrame,
 		float orbitSpeed, float orbitRadius, float spinSpeed, float size) 
 	{
 		auto frame = std::make_shared<TransformationComposite>();
-		if (parentFrame) frame->Add(parentFrame);
+		if (parentFrame) {
+			frame->Add(parentFrame);
+		}
 		frame->Add(std::make_shared<DynamicRotation>(orbitSpeed, glm::vec3(0, 0, 1)));
 		frame->Add(std::make_shared<Translation>(glm::vec3(orbitRadius, 0, 0)));
 
@@ -33,11 +36,16 @@ namespace {
 	}
 }
 
-SolarSystemScene::SolarSystemScene(Camera& camera) : Scene(camera), light(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, 0.0f, 0.0f)
+SolarSystemScene::SolarSystemScene(Camera& camera) : Scene(camera)
 {
-	ShaderProgram* sunShader = AddShaderProgram("shaders/light/sun.vert", "shaders/light/sun.frag");
-	ShaderProgram* planetShader = AddShaderProgram("shaders/light/planet.vert", "shaders/light/planet.frag");
-	light.Attach(planetShader);
+	Body sunB = MakeBody(nullptr, 5.0f, 1.0f, 1.5f, 0.4f);
+
+	AddLight(Light::Point(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, 0.0f, 0.0f), sunB.transform);	// Add a light at the sun's position
+
+	ShaderProgram* sunShader = AddShaderProgram("shaders/solarsystem/sun.vert", "shaders/solarsystem/sun.frag");
+	ShaderProgram* planetShader = AddShaderProgram("shaders/solarsystem/planet.vert", "shaders/solarsystem/planet.frag");
+
+	ConnectLights(planetShader);
 
 	Model* sunModel = AddModel(sun, LAYOUT_POS_COLOR_NORMAL);
 	Model* earthModel = AddModel(earth, LAYOUT_POS_COLOR_NORMAL);
@@ -45,7 +53,6 @@ SolarSystemScene::SolarSystemScene(Camera& camera) : Scene(camera), light(glm::v
 	Model* panelModel = AddModel(solarPanel, LAYOUT_POS_COLOR_NORMAL);
 	Model* rocketModel = AddModel(rocket, LAYOUT_POS_COLOR_NORMAL);
 
-	Body sunB = MakeBody(nullptr, 5.0f, 1.0f, 1.5f, 0.4f);
 	Body earthB = MakeBody(sunB.frame, 20.0f, 2.5f, 330.0f, 0.3f);
 	Body moonB = MakeBody(earthB.frame, 30.0f, 1.0f, 90.0f, 0.15f);
 	Body panelB = MakeBody(earthB.frame, 180.0f, 0.7f, 20.0f, 0.08f);
@@ -57,11 +64,9 @@ SolarSystemScene::SolarSystemScene(Camera& camera) : Scene(camera), light(glm::v
 	AddObject(panelModel, planetShader, panelB.transform, false);
 	AddObject(rocketModel, planetShader, rocketB.transform, false);
 
-	sunTransform = sunB.transform;
 	AddLogin({ -2.0f, -1.0f, 0.0f }, 0.5f);
 }
 
-void SolarSystemScene::Update(float deltaTime)
+void SolarSystemScene::OnUpdate(float deltaTime)
 {
-	light.SetPosition(glm::vec3(sunTransform->GetMatrix()[3]));	// Update the light position based on the sun's transformation, notifies observers of the change
 }

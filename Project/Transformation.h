@@ -21,7 +21,6 @@ class Transformation {
 // Derived classes for specific transformations
 class Translation : public Transformation {
 	public:
-		// explicit constructor to prevent implicit conversions from glm::vec3 to Translation
 		explicit Translation(const glm::vec3& offset);
 		glm::mat4 GetMatrix() const override;
 

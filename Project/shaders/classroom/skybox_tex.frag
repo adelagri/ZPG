@@ -14,5 +14,5 @@ out vec4 fragColor;
 
 void main()
 {
-    fragColor = texture(skybox, uv);    // without lighting, just the texture color
+    fragColor = texture(skybox, uv) * vec4(0.3);    // without lighting, just the texture color
 }

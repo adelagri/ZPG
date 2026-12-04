@@ -17,12 +17,9 @@ public:
 
 	glm::vec3 ClearColor() const override;
 
-	void Update(float deltaTime) override;
+	void OnUpdate(float deltaTime) override;
 
 private:
-    Light light;
-
-	std::shared_ptr<TransformationComposite> lightTransform;
 	ShaderProgram* clockShader = nullptr;
 };
 

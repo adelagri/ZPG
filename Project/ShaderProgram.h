@@ -26,7 +26,7 @@ public:
 	~ShaderProgram();
 	void Use();
 
-	void SetUniform(const char* name, int value);
+	void SetUniform(const char* name, int value, bool required = true);
 	void SetUniform(const char* name, float value, bool required = true);
 	void SetUniform(const char* name, const glm::vec3& value, bool required = true);
 	void SetUniform(const char* name, const glm::mat4& matrix);

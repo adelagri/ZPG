@@ -15,11 +15,6 @@ public:
     SolarSystemScene(Camera& camera);
     ~SolarSystemScene() override = default;
 
-    void Update(float deltaTime) override;
-
-private:
-    Light light;
-
-    std::shared_ptr<TransformationComposite> sunTransform;
+    void OnUpdate(float deltaTime) override;
 };
 

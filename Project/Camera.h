@@ -19,6 +19,7 @@ public:
 	glm::mat4 GetViewMatrix() const;
 	glm::mat4 GetProjectionMatrix() const;
 	glm::vec3 GetEye() const;
+	glm::vec3 GetFront() const;
 
 	void Move(float forward, float right);
 	void Rotate(float deltaYaw, float deltaPitch);

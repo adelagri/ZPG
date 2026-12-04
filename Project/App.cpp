@@ -113,7 +113,7 @@ void App::Run()
 		glClearColor(c.r, c.g, c.b, 1.0f);
 		
 		// Clear color and depth buffer
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 		currentScene.Draw();
 
 		// Display the rendered frame and process events
@@ -127,7 +127,6 @@ void App::InitScenes()
 	scenes.push_back(std::make_unique<SolarSystemScene>(camera));
 	scenes.push_back(std::make_unique<SphereScene>(camera));
 	scenes.push_back(std::make_unique<ForestScene>(camera));
-	scenes.push_back(std::make_unique<TextureScene>(camera));
 	scenes.push_back(std::make_unique<ClassroomScene>(camera));
 }
 
@@ -161,7 +160,11 @@ void App::HandleAction()
 	{
 	case Action::Select: {
 		int index = scenes.at(currentSceneIndex)->Identify(lastX, lastY);
-		printf("Identified object with index: %d\n", index);
+		if (index > 0) {
+			printf("Identified object with index: %d\n", index);
+		} else {
+			printf("No object identified.\n");
+		}
 		break;
 	}
 
@@ -213,7 +216,7 @@ void App::ErrorCallback(int error, const char* description) { fputs(description,
 void App::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
 	App* app = static_cast<App*>(glfwGetWindowUserPointer(window));
-
+	
 	// scene switching
 	if (action == GLFW_PRESS) {
 		int newIndex = -1;
@@ -235,9 +238,13 @@ void App::KeyCallback(GLFWwindow* window, int key, int scancode, int action, int
 		app->SwitchAction();
 	}
 
-	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
-		glfwSetWindowShouldClose(window, GL_TRUE);
+	if (key == GLFW_KEY_F && action == GLFW_PRESS) {
+		app->scenes.at(app->currentSceneIndex)->ToggleFlashlight();
+	}
 
+	if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
+		glfwSetWindowShouldClose(window, GL_TRUE);
+	}
 }
 
 void App::WindowFocusCallback(GLFWwindow* window, int focused) { printf("window_focus_callback \n"); }
